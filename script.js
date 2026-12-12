@@ -13,7 +13,7 @@ const STORAGE_KEY = 'vp_attendance_complete_v10';
       ]
     };
 
-    window.onload = function () {
+    function initializeApp() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
@@ -21,6 +21,10 @@ const STORAGE_KEY = 'vp_attendance_complete_v10';
         } catch (e) {
           console.error('Parse error:', e);
         }
+      }
+
+      if (!appState.monthsData || typeof appState.monthsData !== 'object') {
+        appState.monthsData = {};
       }
 
       const now = new Date();
@@ -51,7 +55,13 @@ const STORAGE_KEY = 'vp_attendance_complete_v10';
       updateWatermark();
       renderSingleCard();
       renderMultiCard();
-    };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
+    } else {
+      initializeApp();
+    }
 
     /* ================= VIEW SWITCHING (SINGLE vs MULTI) ================= */
     function switchView(view) {
@@ -104,6 +114,9 @@ const STORAGE_KEY = 'vp_attendance_complete_v10';
     }
 
     function ensureMonthStore(monthVal) {
+      if (!appState.monthsData || typeof appState.monthsData !== 'object') {
+        appState.monthsData = {};
+      }
       if (!appState.monthsData[monthVal]) {
         appState.monthsData[monthVal] = { dailyRate: '', otRate: '', workersDays: {} };
       }

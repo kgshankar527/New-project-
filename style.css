@@ -611,7 +611,7 @@
       body.print-single-only .control-panel,
       body.print-single-only .card-top-actions,
       body.print-single-only .arrow-switch-btn,
-      body.print-single-only #singleEditHideBox,
+      body.print-single-only .edit-worker-hide-box,
       body.print-single-only .bottom-bar,
       body.print-single-only #multiCardView {
         display: none !important;

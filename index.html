@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vp Attendance Card - Single & Multi</title>
-    <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%239f1239'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' fill='white' font-family='Arial'%3EVA%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body class="print-single-only">
   <div class="container">
@@ -125,7 +126,7 @@
         <button type="button" class="btn btn-dark" onclick="switchView('single')">⬅️ Single Attendance Card</button>
         <div style="display:flex; gap:6px; align-items:center;">
           <button type="button" class="btn btn-dark" style="padding: 5px 10px; font-size: 11.5px;" onclick="toggleMultiEditBox()">
-            <span id="multiEditToggleLbl">✏️ Edit Section (Hide)</span>
+            <span id="multiEditToggleLbl">✏️ Edit Section (Show)</span>
           </button>
           <button id="showTopBtnMulti" class="btn btn-dark hidden" style="padding: 5px 10px; font-size: 11.5px;" onclick="toggleTopPanel()">🔽 Show Top Panel</button>
         </div>
