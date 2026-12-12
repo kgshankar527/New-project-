@@ -1,0 +1,695 @@
+* {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #dcfce7 100%);
+      color: #1e293b;
+      padding: 12px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    [contenteditable="true"]:empty:before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-weight: 500;
+      font-style: italic;
+      pointer-events: none;
+    }
+
+    /* Top Control Panel */
+    .control-panel {
+      background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+      color: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.25);
+    }
+
+    .control-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    .btn-gmail { background: linear-gradient(135deg, #dc2626, #ea580c); }
+    .btn-backup { background: linear-gradient(135deg, #0284c7, #2563eb); }
+    .btn-restore { background: linear-gradient(135deg, #059669, #16a34a); }
+    .btn-dark { background: #1e293b; border: 1px solid #475569; }
+    .btn-print { background: linear-gradient(135deg, #be123c, #e11d48); }
+    .btn-reset { background: linear-gradient(135deg, #475569, #64748b); }
+    .btn-multi { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .btn-add-w { background: linear-gradient(135deg, #0d9488, #059669); }
+    .btn-del-w { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .control-item label {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .control-item input {
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+    }
+
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #86efac;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Main Card */
+    .main-card {
+      background: #ffffff;
+      border: 2.5px solid #334155;
+      border-radius: 10px;
+      padding: 14px 16px 18px 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .watermark-circle {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-16deg);
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 7px solid rgba(159, 18, 57, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      font-weight: 900;
+      color: rgba(159, 18, 57, 0.08);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-block {
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 1px solid #fecdd3;
+      margin-bottom: 10px;
+    }
+
+    .company-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: #9f1239;
+      outline: none;
+      display: inline-block;
+      min-width: 220px;
+      padding: 2px 8px;
+    }
+
+    .company-addr {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 3px;
+      outline: none;
+      display: inline-block;
+      min-width: 260px;
+      padding: 1px 6px;
+    }
+
+    .worker-info-bar {
+      border: 1.5px solid #94a3b8;
+      background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+
+    .worker-top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .info-pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lbl-dark {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .val-maroon {
+      font-weight: 800;
+      color: #9f1239;
+      outline: none;
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 0 4px;
+      min-width: 45px;
+    }
+
+    /* Worker Switch Arrows inside Single Card */
+    .arrow-switch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1.5px solid #64748b;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .arrow-switch-btn:hover {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      color: #312e81;
+    }
+
+    .worker-addr-line {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 11.5px;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .worker-addr-val {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      outline: none;
+      flex: 1;
+      min-height: 15px;
+    }
+
+    /* Edit Worker Hide Section (Inside Single Card) */
+    .edit-worker-hide-box {
+      font-size: 11px !important;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .edit-worker-hide-box label,
+    .edit-worker-hide-box input,
+    .edit-worker-hide-box select,
+    .edit-worker-hide-box button,
+    .edit-worker-hide-box span {
+      font-size: 11.5px;
+    }
+
+    .edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+
+    .edit-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .edit-field label {
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .edit-field input, .edit-field select {
+      padding: 4px 6px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* Table Styling */
+    .table-container {
+      max-height: 455px;
+      overflow: auto;
+      border: 1.5px solid #475569;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-right: 1px solid #475569;
+      z-index: 3;
+    }
+
+    thead th:last-child {
+      border-right: none;
+    }
+
+    tbody tr:nth-child(odd) {
+      background-color: #ffffff;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background-color: #eff6ff;
+    }
+
+    td {
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      padding: 3px 4px;
+      height: 29px;
+      font-size: 13px;
+    }
+
+    td:last-child {
+      border-right: none;
+    }
+
+    td:first-child {
+      font-weight: 800;
+      color: #1e293b;
+      background: #f1f5f9;
+      width: 68px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    select.att-select {
+      width: 100%;
+      border: none;
+      background: transparent !important;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+      outline: none;
+      padding: 2px 2px;
+    }
+
+    .st-P { color: #16a34a !important; }
+    .st-H { color: #d97706 !important; }
+    .st-A { color: #dc2626 !important; }
+
+    td input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+    }
+
+    td input:focus {
+      background: #e0e7ff;
+      border-radius: 3px;
+    }
+
+    /* 3x2 Calculation Box Grid */
+    .calc-box {
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .calc-cell {
+      padding: 8px 6px;
+      text-align: center;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .calc-cell:nth-child(3n) {
+      border-right: none;
+    }
+
+    .calc-cell:nth-child(n+4) {
+      border-bottom: none;
+    }
+
+    .calc-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 3px;
+    }
+
+    .calc-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .calc-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .bg-p { background: #f0fdf4; }
+    .txt-p { color: #15803d; }
+
+    .bg-h { background: #fffbeb; }
+    .txt-h { color: #d97706; }
+
+    .bg-ot { background: #eff6ff; }
+    .txt-ot { color: #1d4ed8; }
+
+    .bg-gross { background: #ecfeff; }
+    .txt-gross { color: #0369a1; }
+
+    .bg-adv { background: #fff1f2; }
+    .txt-adv { color: #e11d48; }
+
+    .bg-net { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); }
+    .txt-net { color: #166534; font-size: 16.5px; }
+
+    /* Signature Line Row */
+    .sig-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 20px;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .sig-item {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .sig-dash {
+      display: inline-block;
+      width: 115px;
+      border-bottom: 1.5px solid #1e293b;
+    }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* ================= SEPARATE MULTI ATTENDANCE CARD VIEW ================= */
+    .multi-summary-bar {
+      border: 1.5px solid #94a3b8;
+      background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .multi-edit-hide-box {
+      font-size: 11px !important;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .multi-edit-hide-box label,
+    .multi-edit-hide-box input,
+    .multi-edit-hide-box button,
+    .multi-edit-hide-box span {
+      font-size: 11.5px;
+    }
+
+    .multi-table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid #475569;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .multi-table th {
+      position: static;
+      font-size: 11.5px;
+      padding: 7px 4px;
+    }
+
+    .multi-table td {
+      font-size: 12px;
+      padding: 5px 4px;
+      height: 28px;
+      font-weight: 700;
+    }
+
+    .multi-table td:first-child {
+      position: static;
+      width: auto;
+      text-align: center;
+    }
+
+    .multi-table tr.selected-row td {
+      background: #e0e7ff !important;
+    }
+
+    .grand-total-row td {
+      background: #dcfce7 !important;
+      color: #14532d !important;
+      font-weight: 800 !important;
+      border-top: 2px solid #166534;
+    }
+
+    /* ================= PRINT RULES (STRICTLY SEPARATE PDF) ================= */
+    @media print {
+      @page {
+        size: auto;
+        margin: 8mm;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+
+      /* 1. Single Attendance Card PDF -> ONLY Single Card */
+      body.print-single-only .control-panel,
+      body.print-single-only .card-top-actions,
+      body.print-single-only .arrow-switch-btn,
+      body.print-single-only #singleEditHideBox,
+      body.print-single-only .bottom-bar,
+      body.print-single-only #multiCardView {
+        display: none !important;
+      }
+      body.print-single-only #singleCardView {
+        display: block !important;
+        box-shadow: none !important;
+        border: 2px solid #1e293b !important;
+        padding: 8px 10px !important;
+        border-radius: 0 !important;
+      }
+
+      /* 2. Multi Attendance Card PDF -> ONLY Multi Card */
+      body.print-multi-only .control-panel,
+      body.print-multi-only .card-top-actions,
+      body.print-multi-only #multiEditHideBox,
+      body.print-multi-only .bottom-bar,
+      body.print-multi-only #singleCardView {
+        display: none !important;
+      }
+      body.print-multi-only #multiCardView {
+        display: block !important;
+        box-shadow: none !important;
+        border: 2px solid #1e293b !important;
+        padding: 8px 10px !important;
+        border-radius: 0 !important;
+      }
+
+      .header-block, .worker-info-bar, .multi-summary-bar, thead th,
+      .bg-p, .bg-h, .bg-ot, .bg-gross, .bg-adv, .bg-net, .grand-total-row td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .table-container {
+        max-height: none !important;
+        overflow: visible !important;
+        margin-bottom: 6px !important;
+      }
+      td {
+        height: 19px !important;
+        padding: 1px 2px !important;
+        font-size: 10px !important;
+      }
+      thead th {
+        padding: 4px 2px !important;
+        font-size: 10px !important;
+      }
+      select.att-select {
+        appearance: none;
+        -webkit-appearance: none;
+        font-size: 10px !important;
+      }
+      td input {
+        font-size: 10px !important;
+      }
+      .calc-cell {
+        padding: 4px 3px !important;
+      }
+      .sig-footer {
+        margin-top: 14px !important;
+        margin-bottom: 4px !important;
+      }
+      [contenteditable="true"]:empty:before {
+        content: "" !important;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .calc-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .calc-cell:nth-child(3n) {
+        border-right: 1px solid #cbd5e1;
+      }
+      .calc-cell:nth-child(2n) {
+        border-right: none;
+      }
+      .calc-cell:nth-child(n+4) {
+        border-bottom: 1px solid #cbd5e1;
+      }
+    }
