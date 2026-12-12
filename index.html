@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vp Attendance Card - Single & Multi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #dcfce7 100%);
+      color: #1e293b;
+      padding: 12px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    [contenteditable="true"]:empty:before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-weight: 500;
+      font-style: italic;
+      pointer-events: none;
+    }
+
+    /* Top Control Panel */
+    .control-panel {
+      background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+      color: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.25);
+    }
+
+    .control-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    .btn-gmail { background: linear-gradient(135deg, #dc2626, #ea580c); }
+    .btn-backup { background: linear-gradient(135deg, #0284c7, #2563eb); }
+    .btn-restore { background: linear-gradient(135deg, #059669, #16a34a); }
+    .btn-dark { background: #1e293b; border: 1px solid #475569; }
+    .btn-print { background: linear-gradient(135deg, #be123c, #e11d48); }
+    .btn-reset { background: linear-gradient(135deg, #475569, #64748b); }
+    .btn-multi { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .btn-add-w { background: linear-gradient(135deg, #0d9488, #059669); }
+    .btn-del-w { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .control-item label {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .control-item input {
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+    }
+
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #86efac;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Main Card */
+    .main-card {
+      background: #ffffff;
+      border: 2.5px solid #334155;
+      border-radius: 10px;
+      padding: 14px 16px 18px 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .watermark-circle {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-16deg);
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 7px solid rgba(159, 18, 57, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      font-weight: 900;
+      color: rgba(159, 18, 57, 0.08);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-block {
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 1px solid #fecdd3;
+      margin-bottom: 10px;
+    }
+
+    .company-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: #9f1239;
+      outline: none;
+      display: inline-block;
+      min-width: 220px;
+      padding: 2px 8px;
+    }
+
+    .company-addr {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 3px;
+      outline: none;
+      display: inline-block;
+      min-width: 260px;
+      padding: 1px 6px;
+    }
+
+    .worker-info-bar {
+      border: 1.5px solid #94a3b8;
+      background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+
+    .worker-top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .info-pair {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lbl-dark {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .val-maroon {
+      font-weight: 800;
+      color: #9f1239;
+      outline: none;
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 0 4px;
+      min-width: 45px;
+    }
+
+    /* Worker Switch Arrows inside Single Card */
+    .arrow-switch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1.5px solid #64748b;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .arrow-switch-btn:hover {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+      color: #312e81;
+    }
+
+    .worker-addr-line {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 11.5px;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .worker-addr-val {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      outline: none;
+      flex: 1;
+      min-height: 15px;
+    }
+
+    /* Edit Worker Hide Section (Inside Single Card) */
+    .edit-worker-hide-box {
+      font-size: 11px !important;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .edit-worker-hide-box label,
+    .edit-worker-hide-box input,
+    .edit-worker-hide-box select,
+    .edit-worker-hide-box button,
+    .edit-worker-hide-box span {
+      font-size: 11.5px;
+    }
+
+    .edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+
+    .edit-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .edit-field label {
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .edit-field input, .edit-field select {
+      padding: 4px 6px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* Table Styling */
+    .table-container {
+      max-height: 455px;
+      overflow: auto;
+      border: 1.5px solid #475569;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-right: 1px solid #475569;
+      z-index: 3;
+    }
+
+    thead th:last-child {
+      border-right: none;
+    }
+
+    tbody tr:nth-child(odd) {
+      background-color: #ffffff;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background-color: #eff6ff;
+    }
+
+    td {
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      padding: 3px 4px;
+      height: 29px;
+      font-size: 13px;
+    }
+
+    td:last-child {
+      border-right: none;
+    }
+
+    td:first-child {
+      font-weight: 800;
+      color: #1e293b;
+      background: #f1f5f9;
+      width: 68px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    select.att-select {
+      width: 100%;
+      border: none;
+      background: transparent !important;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+      outline: none;
+      padding: 2px 2px;
+    }
+
+    .st-P { color: #16a34a !important; }
+    .st-H { color: #d97706 !important; }
+    .st-A { color: #dc2626 !important; }
+
+    td input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+    }
+
+    td input:focus {
+      background: #e0e7ff;
+      border-radius: 3px;
+    }
+
+    /* 3x2 Calculation Box Grid */
+    .calc-box {
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .calc-cell {
+      padding: 8px 6px;
+      text-align: center;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .calc-cell:nth-child(3n) {
+      border-right: none;
+    }
+
+    .calc-cell:nth-child(n+4) {
+      border-bottom: none;
+    }
+
+    .calc-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 3px;
+    }
+
+    .calc-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .calc-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .bg-p { background: #f0fdf4; }
+    .txt-p { color: #15803d; }
+
+    .bg-h { background: #fffbeb; }
+    .txt-h { color: #d97706; }
+
+    .bg-ot { background: #eff6ff; }
+    .txt-ot { color: #1d4ed8; }
+
+    .bg-gross { background: #ecfeff; }
+    .txt-gross { color: #0369a1; }
+
+    .bg-adv { background: #fff1f2; }
+    .txt-adv { color: #e11d48; }
+
+    .bg-net { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); }
+    .txt-net { color: #166534; font-size: 16.5px; }
+
+    /* Signature Line Row */
+    .sig-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 20px;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .sig-item {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .sig-dash {
+      display: inline-block;
+      width: 115px;
+      border-bottom: 1.5px solid #1e293b;
+    }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* ================= SEPARATE MULTI ATTENDANCE CARD VIEW ================= */
+    .multi-summary-bar {
+      border: 1.5px solid #94a3b8;
+      background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .multi-edit-hide-box {
+      font-size: 11px !important;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .multi-edit-hide-box label,
+    .multi-edit-hide-box input,
+    .multi-edit-hide-box button,
+    .multi-edit-hide-box span {
+      font-size: 11.5px;
+    }
+
+    .multi-table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid #475569;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .multi-table th {
+      position: static;
+      font-size: 11.5px;
+      padding: 7px 4px;
+    }
+
+    .multi-table td {
+      font-size: 12px;
+      padding: 5px 4px;
+      height: 28px;
+      font-weight: 700;
+    }
+
+    .multi-table td:first-child {
+      position: static;
+      width: auto;
+      text-align: center;
+    }
+
+    .multi-table tr.selected-row td {
+      background: #e0e7ff !important;
+    }
+
+    .grand-total-row td {
+      background: #dcfce7 !important;
+      color: #14532d !important;
+      font-weight: 800 !important;
+      border-top: 2px solid #166534;
+    }
+
+    /* ================= PRINT RULES (STRICTLY SEPARATE PDF) ================= */
+    @media print {
+      @page {
+        size: auto;
+        margin: 8mm;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+
+      /* 1. Single Attendance Card PDF -> ONLY Single Card */
+      body.print-single-only .control-panel,
+      body.print-single-only .card-top-actions,
+      body.print-single-only .arrow-switch-btn,
+      body.print-single-only #singleEditHideBox,
+      body.print-single-only .bottom-bar,
+      body.print-single-only #multiCardView {
+        display: none !important;
+      }
+      body.print-single-only #singleCardView {
+        display: block !important;
+        box-shadow: none !important;
+        border: 2px solid #1e293b !important;
+        padding: 8px 10px !important;
+        border-radius: 0 !important;
+      }
+
+      /* 2. Multi Attendance Card PDF -> ONLY Multi Card */
+      body.print-multi-only .control-panel,
+      body.print-multi-only .card-top-actions,
+      body.print-multi-only #multiEditHideBox,
+      body.print-multi-only .bottom-bar,
+      body.print-multi-only #singleCardView {
+        display: none !important;
+      }
+      body.print-multi-only #multiCardView {
+        display: block !important;
+        box-shadow: none !important;
+        border: 2px solid #1e293b !important;
+        padding: 8px 10px !important;
+        border-radius: 0 !important;
+      }
+
+      .header-block, .worker-info-bar, .multi-summary-bar, thead th,
+      .bg-p, .bg-h, .bg-ot, .bg-gross, .bg-adv, .bg-net, .grand-total-row td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .table-container {
+        max-height: none !important;
+        overflow: visible !important;
+        margin-bottom: 6px !important;
+      }
+      td {
+        height: 19px !important;
+        padding: 1px 2px !important;
+        font-size: 10px !important;
+      }
+      thead th {
+        padding: 4px 2px !important;
+        font-size: 10px !important;
+      }
+      select.att-select {
+        appearance: none;
+        -webkit-appearance: none;
+        font-size: 10px !important;
+      }
+      td input {
+        font-size: 10px !important;
+      }
+      .calc-cell {
+        padding: 4px 3px !important;
+      }
+      .sig-footer {
+        margin-top: 14px !important;
+        margin-bottom: 4px !important;
+      }
+      [contenteditable="true"]:empty:before {
+        content: "" !important;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .calc-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .calc-cell:nth-child(3n) {
+        border-right: 1px solid #cbd5e1;
+      }
+      .calc-cell:nth-child(2n) {
+        border-right: none;
+      }
+      .calc-cell:nth-child(n+4) {
+        border-bottom: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body class="print-single-only">
+  <div class="container">
+    <!-- ==================== 1. SINGLE ATTENDANCE CARD ==================== -->
+    <div id="singleCardView" class="main-card">
+      <div class="card-top-actions">
+        <span style="font-size:12px; font-weight:800; color:#334155;">📋 Single Attendance Card</span>
+      </div>
+
+      <div id="watermarkLogo" class="watermark-circle">VA</div>
+
+      <div class="card-inner">
+        <div class="header-block">
+          <div>
+            <div id="companyName" class="company-title" contenteditable="true" data-placeholder="कंपनी नाम edit करने के लिए क्लिक करें" oninput="updateWatermark(); saveCompanyMeta();">Vp Attendance Card</div>
+          </div>
+          <div>
+            <div id="companyAddress" class="company-addr" contenteditable="true" data-placeholder="पता बदलने के लिए क्लिक करें" oninput="saveCompanyMeta();">Ganeshpuri (Bhiluda) Sagwara, Dungarpur (Raj) 314031</div>
+          </div>
+        </div>
+
+        <div class="worker-info-bar">
+          <div class="worker-top-line">
+            <div class="info-pair">
+              <span class="lbl-dark">Worker:</span>
+              <button type="button" class="arrow-switch-btn" onclick="stepWorker(-1)" title="पिछला वर्कर">◀</button>
+              <span id="workerName" class="val-maroon" style="border-bottom:none;">Gauri Shankar Katara</span>
+              <button type="button" class="arrow-switch-btn" onclick="stepWorker(1)" title="अगला वर्कर">▶</button>
+            </div>
+            <div class="info-pair">
+              <span class="lbl-dark">Card No / ID:</span>
+              <span id="workerId" class="val-maroon" style="border-bottom:none;">10</span>
+            </div>
+            <div class="info-pair">
+              <span class="lbl-dark">Month:</span>
+              <span id="displayMonthYear" class="val-maroon">December 2026</span>
+            </div>
+          </div>
+          <div class="worker-addr-line">
+            <span class="lbl-dark">Address:</span>
+            <span id="workerAddress" class="worker-addr-val"></span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Present / Absent</th>
+                <th>All Time (Hrs)</th>
+                <th>उपादेयता (₹)</th>
+                <th>Signature</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Calculation Box (Hidden by default, toggle via button) -->
+        <div id="calcBox" class="calc-box hidden">
+          <div class="calc-grid">
+            <div class="calc-cell bg-p">
+              <div class="calc-label">Total Present (P)</div>
+              <div class="calc-val txt-p" id="totalP">0</div>
+              <div class="calc-sub" id="payP">₹ 0</div>
+            </div>
+            <div class="calc-cell bg-h">
+              <div class="calc-label">Half Day (½)</div>
+              <div class="calc-val txt-h" id="totalH">0</div>
+              <div class="calc-sub" id="payH">₹ 0</div>
+            </div>
+            <div class="calc-cell bg-ot">
+              <div class="calc-label">Total All Time (Hrs)</div>
+              <div class="calc-val txt-ot" id="totalOT">0 Hrs</div>
+              <div class="calc-sub" id="payOT">OT: ₹ 0</div>
+            </div>
+            <div class="calc-cell bg-gross">
+              <div class="calc-label">Present + Half + All Time</div>
+              <div class="calc-val txt-gross" id="grossPay">₹ 0</div>
+            </div>
+            <div class="calc-cell bg-adv">
+              <div class="calc-label">कुल उपादेयता (-)</div>
+              <div class="calc-val txt-adv" id="totalAdvance">₹ 0</div>
+            </div>
+            <div class="calc-cell bg-net">
+              <div class="calc-label">Net Salary</div>
+              <div class="calc-val txt-net" id="netSalary">₹ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sig-footer">
+          <div class="sig-item">
+            <span>Worker Signature</span>
+            <span class="sig-dash"></span>
+          </div>
+          <div class="sig-item">
+            <span>Authorized Signature</span>
+            <span class="sig-dash"></span>
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <button type="button" class="btn btn-multi" onclick="switchView('multi')">👥 Multi Attendance Card</button>
+          <button type="button" class="btn btn-print" onclick="printSingleAttendancePdf()">🖨️ Single Attendance PDF</button>
+          <button type="button" class="btn btn-dark" onclick="toggleCalculation()">
+            <span id="calcToggleLbl">👁️ Show Calculation</span>
+          </button>
+          <button type="button" class="btn btn-reset" onclick="resetSingleWorkerMonth()">Reset Month</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. MULTI ATTENDANCE CARD (SEPARATE VIEW & SEPARATE PDF) ==================== -->
+    <div id="multiCardView" class="main-card hidden">
+      <div class="card-top-actions">
+        <button type="button" class="btn btn-dark" onclick="switchView('single')">⬅️ Single Attendance Card</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-dark" style="padding: 5px 10px; font-size: 11.5px;" onclick="toggleMultiEditBox()">
+            <span id="multiEditToggleLbl">✏️ Edit Section (Hide)</span>
+          </button>
+          <button id="showTopBtnMulti" class="btn btn-dark hidden" style="padding: 5px 10px; font-size: 11.5px;" onclick="toggleTopPanel()">🔽 Show Top Panel</button>
+        </div>
+      </div>
+
+      <!-- Hidden Edit Section for Multi Attendance Card -->
+      <div id="multiEditHideBox" class="edit-worker-hide-box hidden">
+        <div class="edit-grid">
+          <div class="edit-field">
+            <label for="singleWorkerSelect">Select Worker</label>
+            <select id="singleWorkerSelect" onchange="selectWorkerById(this.value)"></select>
+          </div>
+          <div class="edit-field">
+            <label for="singleSearchInput">Search ID / Name</label>
+            <input type="text" id="singleSearchInput" placeholder="ID or name..." oninput="handleSingleSearch(this.value)" />
+          </div>
+          <div class="edit-field">
+            <label for="editWorkerNameInput">Worker Name</label>
+            <input type="text" id="editWorkerNameInput" placeholder="Worker name..." oninput="updateCurrentWorkerField('name', this.value)" />
+          </div>
+          <div class="edit-field">
+            <label for="editWorkerCodeInput">Card No / ID</label>
+            <input type="text" id="editWorkerCodeInput" placeholder="ID..." oninput="updateCurrentWorkerField('code', this.value)" />
+          </div>
+          <div class="edit-field">
+            <label for="editWorkerRate">Worker Rate / Day (₹)</label>
+            <input type="number" id="editWorkerRate" placeholder="Default Rate" oninput="updateCurrentWorkerField('customRate', this.value)" />
+          </div>
+          <div class="edit-field">
+            <label for="editWorkerAddr">Worker Address</label>
+            <input type="text" id="editWorkerAddr" placeholder="Address..." oninput="updateCurrentWorkerField('address', this.value)" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span style="font-weight:700; color:#475569;">Total Workers: <span id="singleTotalWorkersCount">3</span> • रो पर क्लिक कर सिंगल कार्ड खोलें</span>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-add-w" style="padding:3px 8px;" onclick="addNewWorker()">+ Add Worker</button>
+            <button type="button" class="btn btn-del-w" style="padding:3px 8px;" onclick="removeCurrentWorker()">- Remove Worker</button>
+            <button type="button" class="btn btn-reset" style="padding:3px 8px;" onclick="resetAllWorkersMonth()">Reset All Month</button>
+          </div>
+        </div>
+      </div>
+
+<!-- Collapsible Top Control Panel -->
+    <div id="topPanel" class="control-panel">
+      <div class="control-top-row">
+        <div class="btn-group">
+          <button class="btn btn-backup" onclick="saveToGoogleDriveAuto()">📁 Google Drive Save</button>
+          <button class="btn btn-gmail" onclick="saveToGoogleGmail()">☁️ Save to Gmail / Google</button>
+          <button class="btn btn-backup" onclick="exportChromeBackup()">💾 Backup (Chrome File)</button>
+          <button class="btn btn-restore" onclick="document.getElementById('importInput').click()">📂 Restore (Gmail/File)</button>
+          <input type="file" id="importInput" accept=".html,.json" class="hidden" onchange="importBackup(event)" />
+        </div>
+        <button class="btn btn-dark" onclick="toggleTopPanel()">🔼 Hide Top Panel</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-item">
+          <label for="monthPicker">📅 Month (महीना)</label>
+          <input type="month" id="monthPicker" onchange="handleMonthChange()" />
+        </div>
+        <div class="control-item">
+          <label for="dailyRate">💰 Default Rate / Day (₹)</label>
+          <input type="number" id="dailyRate" placeholder="उदा. 500" oninput="saveAndCalculate()" />
+        </div>
+        <div class="control-item">
+          <label for="otRate">⏱️ All Time Rate / Hr (₹)</label>
+          <input type="number" id="otRate" placeholder="खाली = Rate / 8" oninput="saveAndCalculate()" />
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span>💡 Half Day (½) चुनने पर All Time में 4 घंटे व आधे दिन की सैलरी अपने आप जुड़ती है।</span>
+        <span id="saveStatus">✓ Auto-saved</span>
+      </div>
+    </div>
+
+      <div id="watermarkLogoMulti" class="watermark-circle">VA</div>
+
+      <div class="card-inner">
+        <div class="header-block">
+          <div>
+            <div id="multiCompanyName" class="company-title" contenteditable="true" data-placeholder="कंपनी नाम edit करने के लिए क्लिक करें" oninput="syncCompanyFromMulti()">Vp Attendance Card</div>
+          </div>
+          <div>
+            <div id="multiCompanyAddress" class="company-addr" contenteditable="true" data-placeholder="पता बदलने के लिए क्लिक करें" oninput="syncCompanyFromMulti()">Ganeshpuri (Bhiluda) Sagwara, Dungarpur (Raj) 314031</div>
+          </div>
+        </div>
+
+        <div class="multi-summary-bar">
+          <span>📋 Multi Attendance & Salary Sheet</span>
+          <span>Month: <strong id="multiMonthTitle" style="color:#9f1239;">December 2026</strong></span>
+          <span>Total Workers: <strong id="multiWorkersTotalBadge" style="color:#9f1239;">3</strong></span>
+        </div>
+
+        <div class="multi-table-wrap">
+          <table class="multi-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Worker Name</th>
+                <th>Rate (₹)</th>
+                <th>Present (P)</th>
+                <th>Half (½)</th>
+                <th>Absent (A)</th>
+                <th>All Time</th>
+                <th>Gross (₹)</th>
+                <th>उपादेयता (₹)</th>
+                <th>Net Salary (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="multiAttendanceTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Multi Calculation Box (Hidden by default, toggle via button) -->
+        <div id="multiCalcBox" class="calc-box hidden">
+          <div class="calc-grid">
+            <div class="calc-cell bg-p">
+              <div class="calc-label">All Present (P)</div>
+              <div class="calc-val txt-p" id="mAllP">0</div>
+            </div>
+            <div class="calc-cell bg-h">
+              <div class="calc-label">All Half Day (½)</div>
+              <div class="calc-val txt-h" id="mAllH">0</div>
+            </div>
+            <div class="calc-cell bg-ot">
+              <div class="calc-label">All Time (Hrs)</div>
+              <div class="calc-val txt-ot" id="mAllOT">0 Hrs</div>
+            </div>
+            <div class="calc-cell bg-gross">
+              <div class="calc-label">Total Gross Pay</div>
+              <div class="calc-val txt-gross" id="mAllGross">₹ 0</div>
+            </div>
+            <div class="calc-cell bg-adv">
+              <div class="calc-label">Total उपादेयता (-)</div>
+              <div class="calc-val txt-adv" id="mAllAdv">₹ 0</div>
+            </div>
+            <div class="calc-cell bg-net">
+              <div class="calc-label">Grand Net Salary</div>
+              <div class="calc-val txt-net" id="mAllNet">₹ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sig-footer">
+          <div class="sig-item">
+            <span>Supervisor Signature</span>
+            <span class="sig-dash"></span>
+          </div>
+          <div class="sig-item">
+            <span>Authorized Signature</span>
+            <span class="sig-dash"></span>
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <button type="button" class="btn btn-dark" onclick="switchView('single')">⬅️ Single Attendance Card</button>
+          <button type="button" class="btn btn-print" onclick="printMultiAttendancePdf()">🖨️ Multi Attendance PDF</button>
+          <button type="button" class="btn btn-dark" onclick="toggleMultiCalculation()">
+            <span id="multiCalcToggleLbl">👁️ Show Calculation</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'vp_attendance_complete_v10';
+
+    let appState = {
+      companyName: 'Vp Attendance Card',
+      companyAddress: 'Ganeshpuri (Bhiluda) Sagwara, Dungarpur (Raj) 314031',
+      currentMonth: '',
+      monthsData: {},
+      activeWorkerId: 'w1',
+      workers: [
+        { id: 'w1', code: '10', name: 'Gauri Shankar Katara', address: '', customRate: '' },
+        { id: 'w2', code: '11', name: 'Ramesh Kumar', address: '', customRate: '' },
+        { id: 'w3', code: '12', name: 'Suresh Bhai', address: '', customRate: '' }
+      ]
+    };
+
+    window.onload = function () {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          appState = { ...appState, ...JSON.parse(saved) };
+        } catch (e) {
+          console.error('Parse error:', e);
+        }
+      }
+
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+
+      if (!appState.currentMonth) {
+        appState.currentMonth = `${yyyy}-${mm}`;
+      }
+
+      if (!appState.workers || appState.workers.length === 0) {
+        appState.workers = [
+          { id: 'w1', code: '10', name: 'Gauri Shankar Katara', address: '', customRate: '' }
+        ];
+      }
+
+      if (!appState.activeWorkerId || !appState.workers.some(w => w.id === appState.activeWorkerId)) {
+        appState.activeWorkerId = appState.workers[0].id;
+      }
+
+      document.getElementById('companyName').innerText = appState.companyName;
+      document.getElementById('companyAddress').innerText = appState.companyAddress;
+      document.getElementById('multiCompanyName').innerText = appState.companyName;
+      document.getElementById('multiCompanyAddress').innerText = appState.companyAddress;
+      document.getElementById('monthPicker').value = appState.currentMonth;
+
+      pruneOldMonthsToThree();
+      updateWatermark();
+      renderSingleCard();
+      renderMultiCard();
+    };
+
+    /* ================= VIEW SWITCHING (SINGLE vs MULTI) ================= */
+    function switchView(view) {
+      const singleView = document.getElementById('singleCardView');
+      const multiView = document.getElementById('multiCardView');
+      if (view === 'multi') {
+        singleView.classList.add('hidden');
+        multiView.classList.remove('hidden');
+        document.getElementById('multiCompanyName').innerText = appState.companyName;
+        document.getElementById('multiCompanyAddress').innerText = appState.companyAddress;
+        renderMultiCard();
+      } else {
+        multiView.classList.add('hidden');
+        singleView.classList.remove('hidden');
+        document.getElementById('companyName').innerText = appState.companyName;
+        document.getElementById('companyAddress').innerText = appState.companyAddress;
+        renderSingleCard();
+      }
+    }
+
+    function updateWatermark() {
+      const name = (appState.companyName || 'VA').trim();
+      const words = name.split(/\s+/).filter(Boolean);
+      let initials = 'VA';
+      if (words.length >= 2) {
+        initials = (words[0][0] + words[1][0]).toUpperCase();
+      } else if (words.length === 1 && words[0].length >= 2) {
+        initials = words[0].substring(0, 2).toUpperCase();
+      }
+      document.getElementById('watermarkLogo').innerText = initials;
+      document.getElementById('watermarkLogoMulti').innerText = initials;
+    }
+
+    function saveCompanyMeta() {
+      appState.companyName = document.getElementById('companyName').innerText.trim();
+      appState.companyAddress = document.getElementById('companyAddress').innerText.trim();
+      document.getElementById('multiCompanyName').innerText = appState.companyName;
+      document.getElementById('multiCompanyAddress').innerText = appState.companyAddress;
+      updateWatermark();
+      persistData();
+    }
+
+    function syncCompanyFromMulti() {
+      appState.companyName = document.getElementById('multiCompanyName').innerText.trim();
+      appState.companyAddress = document.getElementById('multiCompanyAddress').innerText.trim();
+      document.getElementById('companyName').innerText = appState.companyName;
+      document.getElementById('companyAddress').innerText = appState.companyAddress;
+      updateWatermark();
+      persistData();
+    }
+
+    function ensureMonthStore(monthVal) {
+      if (!appState.monthsData[monthVal]) {
+        appState.monthsData[monthVal] = { dailyRate: '', otRate: '', workersDays: {} };
+      }
+      if (!appState.monthsData[monthVal].workersDays) {
+        appState.monthsData[monthVal].workersDays = {};
+      }
+      appState.workers.forEach(w => {
+        if (!appState.monthsData[monthVal].workersDays[w.id]) {
+          appState.monthsData[monthVal].workersDays[w.id] = {};
+        }
+      });
+    }
+
+    function getActiveWorker() {
+      return appState.workers.find(w => w.id === appState.activeWorkerId) || appState.workers[0];
+    }
+
+    function handleMonthChange() {
+      appState.currentMonth = document.getElementById('monthPicker').value;
+      renderSingleCard();
+      renderMultiCard();
+      persistData();
+    }
+
+    /* ================= WORKER SWITCHING ARROWS & EDIT HIDE SECTION ================= */
+    function stepWorker(dir) {
+      if (appState.workers.length === 0) return;
+      const idx = appState.workers.findIndex(w => w.id === appState.activeWorkerId);
+      let nextIdx = idx + dir;
+      if (nextIdx < 0) nextIdx = appState.workers.length - 1;
+      if (nextIdx >= appState.workers.length) nextIdx = 0;
+      appState.activeWorkerId = appState.workers[nextIdx].id;
+      renderSingleCard();
+      renderMultiCard();
+      persistData();
+    }
+
+    function selectWorkerById(id) {
+      if (!id) return;
+      appState.activeWorkerId = id;
+      renderSingleCard();
+      renderMultiCard();
+      persistData();
+    }
+
+    function handleSingleSearch(q) {
+      const term = q.trim().toLowerCase();
+      if (!term) return;
+      const exact = appState.workers.find(w => w.code && w.code.toLowerCase() === term);
+      const partial = appState.workers.find(w =>
+        (w.code && w.code.toLowerCase().includes(term)) ||
+        (w.name && w.name.toLowerCase().includes(term))
+      );
+      const match = exact || partial;
+      if (match && match.id !== appState.activeWorkerId) {
+        appState.activeWorkerId = match.id;
+        renderSingleCard();
+        renderMultiCard();
+        persistData();
+      }
+    }
+
+    function updateCurrentWorkerField(field, value) {
+      const w = getActiveWorker();
+      if (!w) return;
+      w[field] = String(value);
+
+      if (field === 'name') {
+        const nameEl = document.getElementById('workerName');
+        if (nameEl) nameEl.innerText = w.name;
+      } else if (field === 'code') {
+        const codeEl = document.getElementById('workerId');
+        if (codeEl) codeEl.innerText = w.code;
+      } else if (field === 'address') {
+        const addrEl = document.getElementById('workerAddress');
+        if (addrEl) addrEl.innerText = w.address;
+      }
+      populateSingleWorkerSelect();
+      calculateSingleTotals();
+      renderMultiCard();
+      persistData();
+    }
+
+    function populateSingleWorkerSelect() {
+      const sel = document.getElementById('singleWorkerSelect');
+      if (!sel) return;
+      sel.innerHTML = '';
+      appState.workers.forEach(w => {
+        const opt = document.createElement('option');
+        opt.value = w.id;
+        opt.textContent = `[${w.code || '-'}] ${w.name || 'Worker'}`;
+        if (w.id === appState.activeWorkerId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      document.getElementById('singleTotalWorkersCount').innerText = appState.workers.length;
+    }
+
+    function addNewWorker() {
+      const nextCode = String(appState.workers.length + 10);
+      const newId = 'w_' + Date.now();
+      appState.workers.push({
+        id: newId,
+        code: nextCode,
+        name: 'New Worker ' + (appState.workers.length + 1),
+        address: '',
+        customRate: ''
+      });
+      appState.activeWorkerId = newId;
+      renderSingleCard();
+      renderMultiCard();
+      persistData();
+    }
+
+    function removeCurrentWorker() {
+      if (appState.workers.length <= 1) {
+        alert('कम से कम 1 वर्कर होना ज़रूरी है।');
+        return;
+      }
+      const w = getActiveWorker();
+      if (!w) return;
+      if (confirm(`क्या आप "${w.name}" (ID: ${w.code}) को हटाना चाहते हैं?`)) {
+        appState.workers = appState.workers.filter(item => item.id !== w.id);
+        appState.activeWorkerId = appState.workers[0].id;
+        renderSingleCard();
+        renderMultiCard();
+        persistData();
+      }
+    }
+
+    function toggleSingleEditBox() {
+      const box = document.getElementById('singleEditHideBox');
+      if (!box) return;
+      const willShow = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !willShow);
+      box.style.display = willShow ? 'block' : 'none';
+      if (willShow) {
+        populateSingleWorkerSelect();
+        const w = getActiveWorker();
+        if (w) {
+          document.getElementById('editWorkerNameInput').value = w.name || '';
+          document.getElementById('editWorkerCodeInput').value = w.code || '';
+          document.getElementById('editWorkerRate').value = w.customRate || '';
+          document.getElementById('editWorkerAddr').value = w.address || '';
+        }
+      }
+      const lbl = document.getElementById('singleEditToggleLbl');
+      if (lbl) lbl.innerText = willShow ? '🔼 Hide Edit Section' : '✏️ Edit Section';
+    }
+
+    function toggleMultiEditBox() {
+      const box = document.getElementById('multiEditHideBox');
+      if (!box) return;
+      const willShow = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !willShow);
+      box.style.display = willShow ? 'block' : 'none';
+      const lbl = document.getElementById('multiEditToggleLbl');
+      if (lbl) lbl.innerText = willShow ? '🔼 Hide Edit Section' : '✏️ Edit Section';
+    }
+
+    function toggleCalculation() {
+      const box = document.getElementById('calcBox');
+      box.classList.toggle('hidden');
+      document.getElementById('calcToggleLbl').innerText = box.classList.contains('hidden')
+        ? '👁️ Show Calculation'
+        : '🙈 Hide Calculation';
+    }
+
+    function toggleMultiCalculation() {
+      const box = document.getElementById('multiCalcBox');
+      box.classList.toggle('hidden');
+      document.getElementById('multiCalcToggleLbl').innerText = box.classList.contains('hidden')
+        ? '👁️ Show Calculation'
+        : '🙈 Hide Calculation';
+    }
+
+    /* ================= RENDER SINGLE ATTENDANCE CARD ================= */
+    function renderSingleCard() {
+      const monthVal = appState.currentMonth;
+      if (!monthVal) return;
+      ensureMonthStore(monthVal);
+
+      const [year, month] = monthVal.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      document.getElementById('displayMonthYear').innerText = `${monthNames[month - 1]} ${year}`;
+
+      const mData = appState.monthsData[monthVal];
+      document.getElementById('dailyRate').value = mData.dailyRate || '';
+      document.getElementById('otRate').value = mData.otRate || '';
+
+      const activeWorker = getActiveWorker();
+      document.getElementById('workerName').innerText = activeWorker.name || '';
+      document.getElementById('workerId').innerText = activeWorker.code || '';
+      document.getElementById('workerAddress').innerText = activeWorker.address || '';
+      const nameInp = document.getElementById('editWorkerNameInput');
+      const codeInp = document.getElementById('editWorkerCodeInput');
+      if (nameInp && document.activeElement !== nameInp) nameInp.value = activeWorker.name || '';
+      if (codeInp && document.activeElement !== codeInp) codeInp.value = activeWorker.code || '';
+      const rateInp = document.getElementById('editWorkerRate');
+      const addrInp = document.getElementById('editWorkerAddr');
+      if (rateInp && document.activeElement !== rateInp) rateInp.value = activeWorker.customRate || '';
+      if (addrInp && document.activeElement !== addrInp) addrInp.value = activeWorker.address || '';
+
+      populateSingleWorkerSelect();
+
+      const wDays = (mData.workersDays && mData.workersDays[activeWorker.id]) || {};
+      const tbody = document.getElementById('attendanceBody');
+      tbody.innerHTML = '';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayKey = String(d).padStart(2, '0');
+        const rec = wDays[dayKey] || { status: '', ot: '', adv: '', sig: '' };
+
+        const stClass = rec.status === 'P' ? 'st-P' :
+                        rec.status === 'H' ? 'st-H' :
+                        rec.status === 'A' ? 'st-A' : '';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${dayKey}</td>
+          <td>
+            <select class="att-select ${stClass}" onchange="updateDay('${dayKey}', 'status', this.value, this)">
+              <option value="" ${rec.status === '' ? 'selected' : ''}></option>
+              <option value="P" style="color:#16a34a;font-weight:800;" ${rec.status === 'P' ? 'selected' : ''}>P</option>
+              <option value="H" style="color:#d97706;font-weight:800;" ${rec.status === 'H' ? 'selected' : ''}>½</option>
+              <option value="A" style="color:#dc2626;font-weight:800;" ${rec.status === 'A' ? 'selected' : ''}>A</option>
+            </select>
+          </td>
+          <td>
+            <input type="number" min="0" step="0.5" value="${rec.ot}" placeholder="-" oninput="updateDay('${dayKey}', 'ot', this.value)" />
+          </td>
+          <td>
+            <input type="number" min="0" value="${rec.adv}" placeholder="-" oninput="updateDay('${dayKey}', 'adv', this.value)" />
+          </td>
+          <td>
+            <input type="text" value="${rec.sig}" placeholder="" oninput="updateDay('${dayKey}', 'sig', this.value)" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      calculateSingleTotals();
+    }
+
+    function updateDay(dayKey, field, value, selectEl) {
+      const monthVal = appState.currentMonth;
+      ensureMonthStore(monthVal);
+      const activeWorker = getActiveWorker();
+      if (!appState.monthsData[monthVal].workersDays[activeWorker.id][dayKey]) {
+        appState.monthsData[monthVal].workersDays[activeWorker.id][dayKey] = { status: '', ot: '', adv: '', sig: '' };
+      }
+      appState.monthsData[monthVal].workersDays[activeWorker.id][dayKey][field] = value;
+
+      if (field === 'status' && selectEl) {
+        selectEl.className = 'att-select ' + (
+          value === 'P' ? 'st-P' :
+          value === 'H' ? 'st-H' :
+          value === 'A' ? 'st-A' : ''
+        );
+      }
+      saveAndCalculate();
+    }
+
+    function saveAndCalculate() {
+      const monthVal = appState.currentMonth;
+      ensureMonthStore(monthVal);
+      appState.monthsData[monthVal].dailyRate = document.getElementById('dailyRate').value;
+      appState.monthsData[monthVal].otRate = document.getElementById('otRate').value;
+      calculateSingleTotals();
+      renderMultiCard();
+      persistData();
+    }
+
+    function computeWorkerStats(worker) {
+      const monthVal = appState.currentMonth;
+      ensureMonthStore(monthVal);
+      const mData = appState.monthsData[monthVal];
+      const wDays = (mData.workersDays && mData.workersDays[worker.id]) || {};
+
+      let countP = 0, countH = 0, countA = 0, extraOT = 0, totalAdv = 0;
+
+      Object.values(wDays).forEach(rec => {
+        if (rec.status === 'P') countP++;
+        else if (rec.status === 'H') countH++;
+        else if (rec.status === 'A') countA++;
+
+        extraOT += parseFloat(rec.ot) || 0;
+        totalAdv += parseFloat(rec.adv) || 0;
+      });
+
+      const globalDailyRate = parseFloat(mData.dailyRate) || 0;
+      const workerRate = (worker.customRate !== '' && !isNaN(parseFloat(worker.customRate)))
+        ? parseFloat(worker.customRate)
+        : globalDailyRate;
+
+      const customOtRate = parseFloat(mData.otRate);
+      const effectiveOtRate = (!isNaN(customOtRate) && mData.otRate !== '')
+        ? customOtRate
+        : (workerRate / 8);
+
+      const halfDayHours = countH * 4;
+      const totalAllTimeHours = extraOT + halfDayHours;
+
+      const presentPay = countP * workerRate;
+      const halfDayPay = countH * (workerRate * 0.5);
+      const extraOtPay = extraOT * effectiveOtRate;
+
+      const grossPay = presentPay + halfDayPay + extraOtPay;
+      const netSalary = grossPay - totalAdv;
+
+      return {
+        workerRate, countP, countH, countA, totalAllTimeHours,
+        presentPay, halfDayPay, extraOtPay, grossPay, totalAdv, netSalary
+      };
+    }
+
+    function calculateSingleTotals() {
+      const activeWorker = getActiveWorker();
+      if (!activeWorker) return;
+      const s = computeWorkerStats(activeWorker);
+
+      document.getElementById('totalP').innerText = s.countP;
+      document.getElementById('payP').innerText = '₹ ' + Math.round(s.presentPay).toLocaleString('en-IN');
+
+      document.getElementById('totalH').innerText = s.countH;
+      document.getElementById('payH').innerText = '₹ ' + Math.round(s.halfDayPay).toLocaleString('en-IN');
+
+      document.getElementById('totalOT').innerText = s.totalAllTimeHours + ' Hrs';
+      document.getElementById('payOT').innerText = 'OT: ₹ ' + Math.round(s.extraOtPay).toLocaleString('en-IN');
+
+      document.getElementById('grossPay').innerText = '₹ ' + Math.round(s.grossPay).toLocaleString('en-IN');
+      document.getElementById('totalAdvance').innerText = '₹ ' + Math.round(s.totalAdv).toLocaleString('en-IN');
+      document.getElementById('netSalary').innerText = '₹ ' + Math.round(s.netSalary).toLocaleString('en-IN');
+    }
+
+    /* ================= RENDER MULTI ATTENDANCE CARD ================= */
+    function renderMultiCard() {
+      const monthVal = appState.currentMonth;
+      if (!monthVal) return;
+      ensureMonthStore(monthVal);
+
+      const [year, month] = monthVal.split('-').map(Number);
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      document.getElementById('multiMonthTitle').innerText = `${monthNames[month - 1]} ${year}`;
+      document.getElementById('multiWorkersTotalBadge').innerText = appState.workers.length;
+
+      const tbody = document.getElementById('multiAttendanceTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      let grandP = 0, grandH = 0, grandA = 0, grandOT = 0, grandGross = 0, grandAdv = 0, grandNet = 0;
+
+      appState.workers.forEach((w, idx) => {
+        const s = computeWorkerStats(w);
+        grandP += s.countP;
+        grandH += s.countH;
+        grandA += s.countA;
+        grandOT += s.totalAllTimeHours;
+        grandGross += s.grossPay;
+        grandAdv += s.totalAdv;
+        grandNet += s.netSalary;
+
+        const tr = document.createElement('tr');
+        if (w.id === appState.activeWorkerId) {
+          tr.classList.add('selected-row');
+        }
+        tr.style.cursor = 'pointer';
+        tr.title = 'सिंगल कार्ड में खोलने के लिए क्लिक करें';
+        tr.onclick = function () {
+          appState.activeWorkerId = w.id;
+          switchView('single');
+          persistData();
+        };
+
+        tr.innerHTML = `
+          <td>${w.code || (idx + 1)}</td>
+          <td style="text-align:left; padding-left:8px; color:#9f1239;">${w.name || 'Worker'}</td>
+          <td>₹${s.workerRate}</td>
+          <td class="txt-p">${s.countP}</td>
+          <td class="txt-h">${s.countH}</td>
+          <td style="color:#dc2626;">${s.countA}</td>
+          <td class="txt-ot">${s.totalAllTimeHours}h</td>
+          <td class="txt-gross">₹${Math.round(s.grossPay).toLocaleString('en-IN')}</td>
+          <td class="txt-adv">₹${Math.round(s.totalAdv).toLocaleString('en-IN')}</td>
+          <td class="txt-net">₹${Math.round(s.netSalary).toLocaleString('en-IN')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totalTr = document.createElement('tr');
+      totalTr.className = 'grand-total-row';
+      totalTr.innerHTML = `
+        <td colspan="3" style="text-align:left; padding-left:8px;">GRAND TOTAL (${appState.workers.length} Workers)</td>
+        <td>${grandP}</td>
+        <td>${grandH}</td>
+        <td>${grandA}</td>
+        <td>${grandOT}h</td>
+        <td>₹${Math.round(grandGross).toLocaleString('en-IN')}</td>
+        <td>₹${Math.round(grandAdv).toLocaleString('en-IN')}</td>
+        <td>₹${Math.round(grandNet).toLocaleString('en-IN')}</td>
+      `;
+      tbody.appendChild(totalTr);
+
+      document.getElementById('mAllP').innerText = grandP;
+      document.getElementById('mAllH').innerText = grandH;
+      document.getElementById('mAllOT').innerText = grandOT + ' Hrs';
+      document.getElementById('mAllGross').innerText = '₹ ' + Math.round(grandGross).toLocaleString('en-IN');
+      document.getElementById('mAllAdv').innerText = '₹ ' + Math.round(grandAdv).toLocaleString('en-IN');
+      document.getElementById('mAllNet').innerText = '₹ ' + Math.round(grandNet).toLocaleString('en-IN');
+    }
+
+    function resetSingleWorkerMonth() {
+      if (confirm('क्या आप वाकई इस वर्कर के इस महीने का डेटा मिटाना चाहते हैं?')) {
+        ensureMonthStore(appState.currentMonth);
+        const w = getActiveWorker();
+        appState.monthsData[appState.currentMonth].workersDays[w.id] = {};
+        renderSingleCard();
+        renderMultiCard();
+        persistData();
+      }
+    }
+
+    function resetAllWorkersMonth() {
+      if (confirm('क्या आप इस महीने का सभी वर्कर्स का डेटा साफ़ करना चाहते हैं?')) {
+        ensureMonthStore(appState.currentMonth);
+        appState.monthsData[appState.currentMonth].workersDays = {};
+        renderSingleCard();
+        renderMultiCard();
+        persistData();
+      }
+    }
+
+    /* ================= SEPARATE PDF PRINT FUNCTIONS ================= */
+    function printSingleAttendancePdf() {
+      document.body.className = 'print-single-only';
+      window.print();
+    }
+
+    function printMultiAttendancePdf() {
+      document.body.className = 'print-multi-only';
+      window.print();
+    }
+
+    /* ================= STORAGE & BACKUP ================= */
+    function getAllowedThreeMonths() {
+      const refMonth = appState.currentMonth || new Date().toISOString().slice(0, 7);
+      const [y, m] = refMonth.split('-').map(Number);
+      const allowed = new Set();
+      for (let offset = 0; offset < 3; offset++) {
+        const d = new Date(y, (m - 1) - offset, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        allowed.add(key);
+      }
+      return allowed;
+    }
+
+    function pruneOldMonthsToThree() {
+      if (!appState.monthsData) return;
+      const allowed = getAllowedThreeMonths();
+      Object.keys(appState.monthsData).forEach(mKey => {
+        if (!allowed.has(mKey)) {
+          delete appState.monthsData[mKey];
+        }
+      });
+    }
+
+    function persistData() {
+      pruneOldMonthsToThree();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      const statusEl = document.getElementById('saveStatus');
+      if (statusEl) {
+        statusEl.innerText = '⏳ Saving...';
+        setTimeout(() => { statusEl.innerText = '✓ Auto-saved (3M + Drive Ready)'; }, 350);
+      }
+    }
+
+    function exportChromeBackup() {
+      const w = getActiveWorker();
+      const workerClean = (w.name || 'Worker').replace(/[^a-zA-Z0-9_\u0900-\u097F]/g, '_');
+      const fileName = `${workerClean}_Attendance_${appState.currentMonth}.html`;
+
+      const monthVal = appState.currentMonth;
+      ensureMonthStore(monthVal);
+      const [year, month] = monthVal.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const wDays = (appState.monthsData[monthVal].workersDays && appState.monthsData[monthVal].workersDays[w.id]) || {};
+
+      let rowsHtml = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayKey = String(d).padStart(2, '0');
+        const rec = wDays[dayKey] || { status: '', ot: '', adv: '', sig: '' };
+        const stDisplay = rec.status === 'H' ? '½' : (rec.status || '-');
+        const color = rec.status === 'P' ? '#16a34a' : rec.status === 'H' ? '#d97706' : rec.status === 'A' ? '#dc2626' : '#334155';
+        const rowBg = d % 2 === 0 ? '#f8fafc' : '#ffffff';
+        rowsHtml += `
+          <tr style="background:${rowBg};">
+            <td style="font-weight:700;background:#f1f5f9;">${dayKey}</td>
+            <td style="font-weight:800;color:${color};">${stDisplay}</td>
+            <td>${rec.ot || '-'}</td>
+            <td>${rec.adv ? '₹ ' + rec.adv : '-'}</td>
+            <td>${rec.sig || ''}</td>
+          </tr>
+        `;
+      }
+
+      const embeddedJson = encodeURIComponent(JSON.stringify(appState));
+
+      const viewableHtml = `<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${w.name} - Attendance Card (${monthVal})</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f1f5f9; padding: 12px; color: #1e293b; }
+    .card { max-width: 780px; margin: auto; background: #fff; padding: 14px; border: 2px solid #334155; border-radius: 8px; }
+    .hdr { text-align: center; background: #fff1f2; border: 1px solid #fecdd3; padding: 8px; border-radius: 6px; margin-bottom: 10px; }
+    .hdr h1 { margin: 0; font-size: 22px; color: #9f1239; }
+    .hdr p { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: #334155; }
+    .info { border: 1.5px solid #94a3b8; background: #f8fafc; padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; font-size: 13px; }
+    .info-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12px; margin-bottom: 10px; border: 1.5px solid #475569; }
+    th { background: #1e293b; color: #fff; padding: 6px 4px; border-right: 1px solid #475569; }
+    td { padding: 3.5px 4px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; }
+    .btn { display: block; margin: 14px auto 0; padding: 8px 18px; background: #be123c; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    @media print { .btn { display: none; } body { background: #fff; padding: 0; } }
+  </style>
+</head>
+<body>
+  <!--BACKUP_DATA:${embeddedJson}:END_BACKUP_DATA-->
+  <div class="card">
+    <div class="hdr">
+      <h1>${appState.companyName}</h1>
+      <p>${appState.companyAddress}</p>
+    </div>
+    <div class="info">
+      <div class="info-top">
+        <div><strong>Worker:</strong> <span style="color:#9f1239;font-weight:800;">${w.name}</span></div>
+        <div><strong>Card No / ID:</strong> <span style="color:#9f1239;font-weight:800;">${w.code}</span></div>
+        <div><strong>Month:</strong> <span style="color:#9f1239;font-weight:800;">${document.getElementById('displayMonthYear').innerText}</span></div>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Present / Absent</th>
+          <th>All Time (Hrs)</th>
+          <th>उपादेयता (₹)</th>
+          <th>Signature</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+</body>
+</html>`;
+
+      const blob = new Blob([viewableHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      return fileName;
+    }
+
+    function saveToGoogleDriveAuto() {
+      pruneOldMonthsToThree();
+      const payload = JSON.stringify(appState, null, 2);
+      const fileName = `VP_Attendance_3Months_Backup_${appState.currentMonth || 'data'}.json`;
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      alert(`3 महीने का बैकअप (${fileName}) तैयार हो गया है। Google Drive खुल रहा है—इसे Drive में सेव/अपडेट करें (ब्राउज़र के बिना सीधे Drive API से ऑटो-अपलोड के लिए Google Apps Script / OAuth Client ID चाहिए)।`);
+      window.open('https://drive.google.com/drive/my-drive', '_blank');
+    }
+
+    function saveToGoogleGmail() {
+      const w = getActiveWorker();
+      const fileName = exportChromeBackup();
+      const subject = encodeURIComponent(`Attendance Card Backup - ${w.name} (${appState.currentMonth})`);
+      const body = encodeURIComponent(
+        `नमस्ते,\n\nयह ${w.name} (${appState.currentMonth}) की अटेंडेंस और सैलरी शीट है।\n\n` +
+        `1. डाउनलोड हुई फ़ाइल (${fileName}) को इस ईमेल में Attach करें और अपनी ही Gmail ID पर भेज दें।\n` +
+        `2. आप इस फ़ाइल को सीधे Chrome ब्राउज़र में खोलकर देख भी सकते हैं और ऐप में Restore भी कर सकते हैं।`
+      );
+
+      alert(`1. आपकी फ़ाइल (${fileName}) डाउनलोड हो गई है—इसे आप सीधे Chrome में खोलकर देख सकते हैं।\n2. अब Gmail खुल रहा है—उसमें यह फ़ाइल अटैच करके अपनी ही Gmail ID पर भेज दें।`);
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`, '_blank');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const content = e.target.result;
+          let parsedData = null;
+
+          const match = content.match(/<!--BACKUP_DATA:(.*?):END_BACKUP_DATA-->/);
+          if (match && match[1]) {
+            parsedData = JSON.parse(decodeURIComponent(match[1]));
+          } else {
+            parsedData = JSON.parse(content);
+          }
+
+          if (parsedData && parsedData.monthsData) {
+            appState = { ...appState, ...parsedData };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            alert('डेटा सफलतापूर्वक वापस (Restore) आ गया है!');
+            location.reload();
+          } else {
+            alert('गलत बैकअप फ़ाइल! कृपया सही अटेंडेंस फ़ाइल चुनें।');
+          }
+        } catch (err) {
+          alert('फ़ाइल पढ़ने में त्रुटि हुई। कृपया सही फ़ाइल चुनें।');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleTopPanel() {
+      document.getElementById('topPanel').classList.toggle('hidden');
+      document.getElementById('showTopBtnMulti').classList.toggle('hidden');
+    }
+  </script>
+</body>
+</html>
