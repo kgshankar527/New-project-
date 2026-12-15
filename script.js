@@ -63,6 +63,98 @@ const STORAGE_KEY = 'vp_attendance_complete_v10';
       initializeApp();
     }
 
+    function toggleAppMenu() {
+      const menu = document.getElementById('appMenu');
+      const backdrop = document.getElementById('appMenuBackdrop');
+      const toggle = document.getElementById('appMenuToggle');
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      backdrop.classList.toggle('hidden', !willOpen);
+      menu.setAttribute('aria-hidden', String(!willOpen));
+      toggle.setAttribute('aria-expanded', String(willOpen));
+      toggle.setAttribute('aria-label', willOpen ? 'मेनू बंद करें' : 'मेनू खोलें');
+      document.body.classList.toggle('menu-open', willOpen);
+    }
+
+    function closeAppMenu() {
+      const menu = document.getElementById('appMenu');
+      if (menu.classList.contains('hidden')) return;
+      menu.classList.add('hidden');
+      document.getElementById('appMenuBackdrop').classList.add('hidden');
+      menu.setAttribute('aria-hidden', 'true');
+      document.getElementById('appMenuToggle').setAttribute('aria-expanded', 'false');
+      document.getElementById('appMenuToggle').setAttribute('aria-label', 'मेनू खोलें');
+      document.body.classList.remove('menu-open');
+    }
+
+    function runMenuAction(action) {
+      closeAppMenu();
+      switch (action) {
+        case 'single':
+          switchView('single');
+          break;
+        case 'multi':
+          switchView('multi');
+          break;
+        case 'workers':
+          switchView('multi');
+          if (document.getElementById('multiEditHideBox').classList.contains('hidden')) {
+            toggleMultiEditBox();
+          }
+          break;
+        case 'settings':
+          switchView('multi');
+          if (document.getElementById('topPanel').classList.contains('hidden')) {
+            toggleTopPanel();
+          }
+          break;
+        case 'single-calculation':
+          switchView('single');
+          if (document.getElementById('calcBox').classList.contains('hidden')) {
+            toggleCalculation();
+          }
+          break;
+        case 'multi-calculation':
+          switchView('multi');
+          if (document.getElementById('multiCalcBox').classList.contains('hidden')) {
+            toggleMultiCalculation();
+          }
+          break;
+        case 'single-pdf':
+          switchView('single');
+          printSingleAttendancePdf();
+          break;
+        case 'multi-pdf':
+          switchView('multi');
+          printMultiAttendancePdf();
+          break;
+        case 'drive':
+          saveToGoogleDriveAuto();
+          break;
+        case 'gmail':
+          saveToGoogleGmail();
+          break;
+        case 'download-backup':
+          exportChromeBackup();
+          break;
+        case 'restore':
+          document.getElementById('importInput').click();
+          break;
+        case 'reset-worker':
+          switchView('single');
+          resetSingleWorkerMonth();
+          break;
+        case 'reset-all':
+          switchView('multi');
+          resetAllWorkersMonth();
+          break;
+      }
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeAppMenu();
+    });
+
     /* ================= VIEW SWITCHING (SINGLE vs MULTI) ================= */
     function switchView(view) {
       const singleView = document.getElementById('singleCardView');

@@ -125,6 +125,117 @@
       display: none !important;
     }
 
+    .app-menu-toggle {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      z-index: 1002;
+      width: 46px;
+      height: 46px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #1e293b;
+      color: #fff;
+      box-shadow: 0 5px 16px rgba(15, 23, 42, 0.22);
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    .app-menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.52);
+    }
+
+    .app-menu {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 1001;
+      width: min(88vw, 360px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 18px 14px max(18px, env(safe-area-inset-bottom));
+      background: #fff;
+      box-shadow: 10px 0 30px rgba(15, 23, 42, 0.2);
+      border-radius: 0 18px 18px 0;
+    }
+
+    .app-menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 2px 14px 54px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .app-menu-eyebrow,
+    .app-menu-label {
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .app-menu-header h2 {
+      margin-top: 3px;
+      color: #9f1239;
+      font-size: 21px;
+    }
+
+    .app-menu-close {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    .app-menu-nav {
+      display: grid;
+      gap: 6px;
+      padding-top: 12px;
+    }
+
+    .app-menu-label {
+      padding: 13px 8px 3px;
+    }
+
+    .app-menu-nav button {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .app-menu-nav button:hover,
+    .app-menu-nav button:focus-visible {
+      border-color: #c4b5fd;
+      background: #f5f3ff;
+      outline: none;
+    }
+
+    .app-menu-nav button.app-menu-reset {
+      color: #b91c1c;
+      background: #fff7f7;
+    }
+
+    body.menu-open {
+      overflow: hidden;
+    }
+
     /* Main Card */
     .main-card {
       background: #ffffff;
@@ -602,6 +713,11 @@
         size: auto;
         margin: 8mm;
       }
+      .app-menu-toggle,
+      .app-menu-backdrop,
+      .app-menu {
+        display: none !important;
+      }
       body {
         background: #fff !important;
         padding: 0 !important;
@@ -680,6 +796,117 @@
     }
 
     @media (max-width: 550px) {
+      body {
+        padding: 0 0 12px;
+      }
+
+      .container {
+        width: 100%;
+        padding: 56px 8px 0;
+      }
+
+      .main-card {
+        min-width: 0;
+        padding: 10px 8px 14px;
+        border-width: 1.5px;
+      }
+
+      .header-block {
+        padding: 8px 5px;
+      }
+
+      .company-title {
+        min-width: 0;
+        max-width: 100%;
+        font-size: clamp(20px, 7vw, 25px);
+        overflow-wrap: anywhere;
+      }
+
+      .company-addr {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+
+      .worker-info-bar {
+        padding: 8px;
+      }
+
+      .worker-top-line {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+
+      .info-pair {
+        min-width: 0;
+        max-width: 100%;
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .table-container table {
+        min-width: 560px;
+      }
+
+      .multi-table {
+        min-width: 900px;
+      }
+
+      .bottom-bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .bottom-bar .btn {
+        min-height: 42px;
+        justify-content: center;
+        padding: 8px 6px;
+        text-align: center;
+      }
+
+      .sig-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .sig-item {
+        justify-content: space-between;
+      }
+
+      .sig-dash {
+        width: min(40vw, 115px);
+      }
+
+      .control-top-row {
+        align-items: stretch;
+      }
+
+      .btn-group {
+        width: 100%;
+      }
+
+      .btn-group .btn {
+        flex: 1 1 100%;
+        min-height: 40px;
+        justify-content: center;
+      }
+
+      .control-top-row > .btn {
+        justify-content: center;
+        min-height: 40px;
+      }
+
+      .controls-grid,
+      .edit-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .multi-summary-bar span,
+      .status-strip span:first-child {
+        width: 100%;
+      }
+
       .calc-grid {
         grid-template-columns: repeat(2, 1fr);
       }

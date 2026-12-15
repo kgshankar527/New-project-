@@ -8,6 +8,49 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="print-single-only">
+  <button
+    type="button"
+    id="appMenuToggle"
+    class="app-menu-toggle"
+    aria-label="मेनू खोलें"
+    aria-controls="appMenu"
+    aria-expanded="false"
+    onclick="toggleAppMenu()"
+  >☰</button>
+  <div id="appMenuBackdrop" class="app-menu-backdrop hidden" onclick="closeAppMenu()"></div>
+  <aside id="appMenu" class="app-menu hidden" aria-hidden="true" aria-label="सभी फीचर्स">
+    <div class="app-menu-header">
+      <div>
+        <span class="app-menu-eyebrow">VP ATTENDANCE</span>
+        <h2>सभी फीचर्स</h2>
+      </div>
+      <button type="button" class="app-menu-close" aria-label="मेनू बंद करें" onclick="closeAppMenu()">×</button>
+    </div>
+    <nav class="app-menu-nav">
+      <span class="app-menu-label">Attendance Cards</span>
+      <button type="button" onclick="runMenuAction('single')">📋 Single Attendance Card</button>
+      <button type="button" onclick="runMenuAction('multi')">👥 Multi Attendance Sheet</button>
+      <button type="button" onclick="runMenuAction('workers')">✏️ Worker जोड़ें / Edit करें</button>
+      <button type="button" onclick="runMenuAction('settings')">📅 महीना और Salary Rates</button>
+
+      <span class="app-menu-label">Calculations & PDF</span>
+      <button type="button" onclick="runMenuAction('single-calculation')">🧮 Single Card Calculation</button>
+      <button type="button" onclick="runMenuAction('multi-calculation')">🧮 Multi Card Calculation</button>
+      <button type="button" onclick="runMenuAction('single-pdf')">🖨️ Single Attendance PDF</button>
+      <button type="button" onclick="runMenuAction('multi-pdf')">🖨️ Multi Attendance PDF</button>
+
+      <span class="app-menu-label">Backup & Data</span>
+      <button type="button" onclick="runMenuAction('drive')">📁 Google Drive Backup</button>
+      <button type="button" onclick="runMenuAction('gmail')">☁️ Gmail Backup</button>
+      <button type="button" onclick="runMenuAction('download-backup')">💾 Download Backup File</button>
+      <button type="button" onclick="runMenuAction('restore')">📂 Restore Backup</button>
+
+      <span class="app-menu-label">Reset</span>
+      <button type="button" class="app-menu-reset" onclick="runMenuAction('reset-worker')">↻ Reset This Worker / Month</button>
+      <button type="button" class="app-menu-reset" onclick="runMenuAction('reset-all')">↻ Reset All Workers / Month</button>
+    </nav>
+  </aside>
+
   <div class="container">
     <!-- ==================== 1. SINGLE ATTENDANCE CARD ==================== -->
     <div id="singleCardView" class="main-card">
